@@ -1,0 +1,175 @@
+<lovableApp>
+    <metadata>
+        <appName>Ultimate Travel</appName>
+        <appVersion>1.0</appVersion>
+        <description>
+            An AI-powered travel planning app that finds the best, cheapest, and nicest trips. 
+            Scrapes web deals, relocation vehicles, and provides optimized itineraries.
+        </description>
+        <platform>iOS, Android</platform>
+        <theme>light</theme>
+        <primaryColor>#FFCC33</primaryColor>
+        <secondaryColor>#FFFFFF</secondaryColor>
+        <fontFamily>Roboto, sans-serif</fontFamily>
+    </metadata>
+
+    <dataSources>
+        <source>
+            <type>webScraper</type>
+            <target>airlines, travel agencies, car rental, RV rental</target>
+            <fields>price, duration, rating, location, amenities, dealExpiration</fields>
+        </source>
+        <source>
+            <type>apiIntegration</type>
+            <target>Google Maps, Weather API, Currency Exchange API</target>
+            <fields>distance, duration, weatherForecast, currencyRates</fields>
+        </source>
+        <source>
+            <type>userInput</type>
+            <target>User preferences, budget, trip duration, vehicle type</target>
+        </source>
+    </dataSources>
+
+    <ui>
+        <screen id="splash">
+            <type>splashScreen</type>
+            <duration>2</duration>
+            <logo>assets/logo.png</logo>
+        </screen>
+
+        <screen id="home">
+            <type>mainMenu</type>
+            <elements>
+                <button id="planTripBtn" label="Plan Trip" action="navigate:tripPlanner"/>
+                <button id="myTripsBtn" label="My Trips" action="navigate:myTrips"/>
+                <button id="dealsBtn" label="Deals" action="navigate:deals"/>
+                <searchBar id="destinationSearch" placeholder="Search destination"/>
+            </elements>
+        </screen>
+
+        <screen id="tripPlanner">
+            <type>form</type>
+            <elements>
+                <input id="startLocation" type="text" placeholder="Starting point"/>
+                <input id="destination" type="text" placeholder="Destination"/>
+                <datePicker id="startDate"/>
+                <datePicker id="endDate"/>
+                <dropdown id="transportType" options="Car, RV, Plane, Train"/>
+                <input id="budget" type="number" placeholder="Budget"/>
+                <checkbox id="includeDeals" label="Include special deals"/>
+                <button id="calculateTrip" label="Find Best Trip" action="calculateTrip"/>
+            </elements>
+        </screen>
+
+        <screen id="tripResults">
+            <type>list</type>
+            <elements>
+                <listItem id="tripCard" repeat="tripList">
+                    <image source="{trip.image}"/>
+                    <title>{trip.destination}</title>
+                    <subtitle>{trip.transport} - {trip.duration} - ${trip.price}</subtitle>
+                    <button label="View Details" action="navigate:tripDetails?tripId={trip.id}"/>
+                    <button label="Book Now" action="openURL:{trip.bookingUrl}"/>
+                </listItem>
+            </elements>
+        </screen>
+
+        <screen id="tripDetails">
+            <type>detailView</type>
+            <elements>
+                <image source="{trip.image}"/>
+                <title>{trip.destination}</title>
+                <text>{trip.description}</text>
+                <text>Price: ${trip.price}</text>
+                <text>Duration: {trip.duration}</text>
+                <text>Transport: {trip.transport}</text>
+                <text>Rating: {trip.rating}</text>
+                <button label="Book Now" action="openURL:{trip.bookingUrl}"/>
+            </elements>
+        </screen>
+
+        <screen id="myTrips">
+            <type>list</type>
+            <elements>
+                <listItem id="savedTripCard" repeat="savedTrips">
+                    <title>{savedTrip.destination}</title>
+                    <subtitle>{savedTrip.transport} - ${savedTrip.price}</subtitle>
+                    <button label="View" action="navigate:tripDetails?tripId={savedTrip.id}"/>
+                    <button label="Delete" action="deleteTrip?id={savedTrip.id}"/>
+                </listItem>
+            </elements>
+        </screen>
+
+        <screen id="deals">
+            <type>list</type>
+            <elements>
+                <listItem id="dealCard" repeat="deals">
+                    <title>{deal.title}</title>
+                    <subtitle>{deal.price} - {deal.expiration}</subtitle>
+                    <button label="Book Now" action="openURL:{deal.url}"/>
+                </listItem>
+            </elements>
+        </screen>
+    </ui>
+
+    <functions>
+        <function id="calculateTrip">
+            <type>algorithm</type>
+            <description>
+                Calculates best trip based on user's budget, duration, transport type, and deals.
+            </description>
+            <steps>
+                <step>Collect user input and preferences</step>
+                <step>Scrape web for travel deals and vehicle rentals</step>
+                <step>Integrate with Google Maps API to estimate travel duration and distance</step>
+                <step>Filter trips based on budget and preferences</step>
+                <step>Sort trips by price, rating, and travel time</step>
+                <step>Display results in tripResults screen</step>
+            </steps>
+        </function>
+
+        <function id="saveTrip">
+            <type>dataAction</type>
+            <description>Saves selected trip to user's account</description>
+        </function>
+
+        <function id="deleteTrip">
+            <type>dataAction</type>
+            <description>Deletes selected trip from user's saved trips</description>
+        </function>
+
+        <function id="scrapeDeals">
+            <type>webScraping</type>
+            <description>Fetches latest travel deals from web sources</description>
+        </function>
+
+        <function id="fetchAPIdata">
+            <type>apiIntegration</type>
+            <description>Fetches distance, weather, and currency rates</description>
+        </function>
+    </functions>
+
+    <integrations>
+        <integration type="googleMaps" key="YOUR_GOOGLE_MAPS_API_KEY"/>
+        <integration type="weatherAPI" key="YOUR_WEATHER_API_KEY"/>
+        <integration type="currencyAPI" key="YOUR_CURRENCY_API_KEY"/>
+        <integration type="bookingAPI" key="YOUR_BOOKING_API_KEY"/>
+    </integrations>
+
+    <userManagement>
+        <loginMethods>
+            <method>emailPassword</method>
+            <method>googleOAuth</method>
+            <method>appleSignIn</method>
+        </loginMethods>
+        <profileFields>name, email, savedTrips, preferences</profileFields>
+    </userManagement>
+
+    <settings>
+        <language>en</language>
+        <currency>AUD</currency>
+        <notifications>enabled</notifications>
+        <defaultTransport>Car</defaultTransport>
+    </settings>
+
+</lovableApp>
